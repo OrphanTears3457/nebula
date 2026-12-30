@@ -235,6 +235,18 @@ jobs:
             plutil -extract UIApplicationSceneManifest.UIApplicationSupportsMultipleScenes raw "$app/Info.plist" | grep -x false
             xcrun --sdk iphoneos assetutil --info "$app/Assets.car" | grep -q '"AppIcon"'
           done
+      - name: Make the .ipa
+        run: |
+          cd "$HOME/nebula-work/ios-device"
+          rm -rf ipa Nebula.ipa && mkdir -p ipa/Payload
+          cp -R Nebula.app ipa/Payload/
+          (cd ipa && zip -qry ../Nebula.ipa Payload)
+      - name: Upload the .ipa
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with:
+          name: nebula-ipa
+          path: ~/nebula-work/ios-device/Nebula.ipa
+          if-no-files-found: error
       - name: Start in the iOS Simulator
         timeout-minutes: 15
         run: |
