@@ -369,7 +369,11 @@ namespace {
     const u32 cSmallRunBytes = 256u << 10;
     static_assert((cSpanLeastBytes << cSmallClasses) == cFirstPageBytes && (cSpanLeastBytes << (cPageClasses - 1)) == cSpanMostBytes,
                   "the small classes end where a store's first page begins, the classes at the longest block");
+    #if defined(__ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__)
+    const u64 cPageSpan = 1ull << 31;  // 2 GB: iOS cannot reserve 64 GB
+#else
     const u64 cPageSpan = 1ull << 36;  // 64 GB of addresses, reserved at the first page
+#endif
     bool sPagesLocked = false;
     u8* sPageBase = nullptr;
     u64 sPageUsed = 0;  // of the span, the addresses a page has had
